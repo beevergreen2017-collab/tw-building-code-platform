@@ -7,7 +7,9 @@ import { Search, Filter } from 'lucide-react';
 import { MOCK_REGULATIONS, Regulation } from '@/data/mockRegulations';
 import styles from './search.module.css';
 
-export default function SearchPage() {
+import { Suspense } from 'react';
+
+function SearchResults() {
     const searchParams = useSearchParams();
     const query = searchParams.get('q') || '';
     const [results, setResults] = useState<Regulation[]>([]);
@@ -90,5 +92,13 @@ export default function SearchPage() {
 
             </main >
         </div >
+    );
+}
+
+export default function SearchPage() {
+    return (
+        <Suspense fallback={<div className="container" style={{ padding: '2rem' }}>載入搜尋結果...</div>}>
+            <SearchResults />
+        </Suspense>
     );
 }
