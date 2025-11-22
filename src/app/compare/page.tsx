@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getRegulationsByIds, Regulation } from '@/utils/regulationSearch';
 import { analyzeRegulations, AnalysisResult } from '@/utils/api';
 import styles from './compare.module.css';
 
-export default function ComparePage() {
+function CompareContent() {
     const searchParams = useSearchParams();
     const idsString = searchParams.get('ids');
 
@@ -116,5 +116,13 @@ export default function ComparePage() {
                 </section>
             </div>
         </main>
+    );
+}
+
+export default function ComparePage() {
+    return (
+        <Suspense fallback={<div className={styles.loadingContainer}>載入中...</div>}>
+            <CompareContent />
+        </Suspense>
     );
 }

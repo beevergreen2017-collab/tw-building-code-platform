@@ -30,3 +30,7 @@ export function findRegulations(query: string): Regulation[] {
 export function getRegulationById(id: number): Regulation | undefined {
     return ALL_REGULATIONS.find(reg => reg.id === id);
 }
+
+export function getRegulationsByIds(ids: number[]): Regulation[] {
+    return ALL_REGULATIONS.filter(reg => ids.includes(reg.id));
+}
