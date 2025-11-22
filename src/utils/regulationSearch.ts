@@ -6,6 +6,7 @@ export interface Regulation {
     content: string;
     category: string;
     lastUpdated: string;
+    article?: string;
 }
 
 const ALL_REGULATIONS: Regulation[] = REGULATIONS_DATA as Regulation[];
