@@ -1,0 +1,64 @@
+.container {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.statusText {
+    font-size: 0.875rem;
+    color: #16a34a;
+    /* text-green-600 */
+    font-weight: 600;
+}
+
+.button {
+    padding: 0.25rem 0.75rem;
+    /* px-3 py-1 */
+    border-radius: 9999px;
+    /* rounded-full */
+    font-size: 0.75rem;
+    /* text-xs */
+    transition: background-color 150ms;
+    /* transition duration-150 */
+    border: none;
+    cursor: pointer;
+    color: white;
+}
+
+.cancelButton {
+    background-color: #ef4444;
+    /* bg-red-500 */
+}
+
+.cancelButton:hover {
+    background-color: #dc2626;
+    /* hover:bg-red-600 */
+}
+
+.compareButton {
+    background-color: #3b82f6;
+    /* bg-blue-500 */
+}
+
+.compareButton:hover {
+    background-color: #2563eb;
+    /* hover:bg-blue-600 */
+}
+
+.compareButtonDisabled {
+    background-color: #d1d5db;
+    /* bg-gray-300 */
+    color: #6b7280;
+    /* text-gray-500 */
+    cursor: not-allowed;
+}
+
+.addButton {
+    background-color: #22c55e;
+    /* bg-green-500 */
+}
+
+.addButton:hover {
+    background-color: #16a34a;
+    /* hover:bg-green-600 */
+}

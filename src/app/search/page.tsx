@@ -1,104 +1,97 @@
-'use client';
-
-import { useSearchParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Search, Filter } from 'lucide-react';
-import { MOCK_REGULATIONS, Regulation } from '@/data/mockRegulations';
-import styles from './search.module.css';
-
 import { Suspense } from 'react';
+import Link from 'next/link';
+import { findRegulations, Regulation } from '@/utils/regulationSearch';
+import styles from './search.module.css';
+import { CompareButton } from '@/app/components/CompareButton';
 
-function SearchResults() {
-    const searchParams = useSearchParams();
-    const query = searchParams.get('q') || '';
-    const [results, setResults] = useState<Regulation[]>([]);
-    const [selectedCategory, setSelectedCategory] = useState<string>('All');
+interface SearchResultsProps {
+    query: string;
+    regulations: Regulation[];
+}
 
-    useEffect(() => {
-        if (query) {
-            const filtered = MOCK_REGULATIONS.filter(reg =>
-                reg.content.includes(query) ||
-                reg.title.includes(query) ||
-                reg.article.includes(query)
-            );
-            setResults(filtered);
-        } else {
-            setResults(MOCK_REGULATIONS);
-        }
-    }, [query]);
+function SearchResults({ query, regulations }: SearchResultsProps) {
+    if (!query) {
+        return (
+            <div className={styles.noResults}>
+                <p>請在右上角搜尋欄位輸入關鍵字進行法規檢索。</p>
+            </div>
+        );
+    }
 
-    const categories = ['All', ...Array.from(new Set(MOCK_REGULATIONS.map(r => r.category)))];
-
-    const filteredResults = selectedCategory === 'All'
-        ? results
-        : results.filter(r => r.category === selectedCategory);
+    if (regulations.length === 0) {
+        return (
+            <div className={styles.noResults}>
+                <p>找不到符合 <strong>&quot;{query}&quot;</strong> 的法規條文。</p>
+            </div>
+        );
+    }
 
     return (
-        <div className={`container ${styles.pageContainer}`}>
-            <aside className={styles.sidebar}>
-                <div className={styles.filterHeader}>
-                    <Filter size={18} />
-                    <span>篩選條件</span>
-                </div>
-
-                <div className={styles.filterGroup}>
-                    <h3 className={styles.filterTitle}>法規類別</h3>
-                    <div className={styles.filterOptions}>
-                        {categories.map(cat => (
-                            <label key={cat} className={styles.filterOption}>
-                                <input
-                                    type="radio"
-                                    name="category"
-                                    value={cat}
-                                    checked={selectedCategory === cat}
-                                    onChange={(e) => setSelectedCategory(e.target.value)}
-                                />
-                                <span>{cat === 'All' ? '全部' : cat}</span>
-                            </label>
-                        ))}
+        <div className={styles.resultsList}>
+            <h3 className={styles.resultsTitle}>
+                找到 {regulations.length} 條結果，關鍵字：&quot;{query}&quot;
+            </h3>
+            {regulations.map((reg) => (
+                <article key={reg.id} className={styles.resultCard}>
+                    <div className={styles.cardHeader}>
+                        <h4 className={styles.cardTitle}>
+                            {reg.title} <span className={styles.badge}>{reg.category}</span>
+                        </h4>
                     </div>
-                </div>
-            </aside>
-
-            <main className={styles.mainContent}>
-                <div className={styles.searchHeader}>
-                    <h1>搜尋結果：{query}</h1>
-                    <p className={styles.resultCount}>共找到 {filteredResults.length} 筆資料</p>
-                </div>
-
-                <div className={styles.resultsList}>
-                    {filteredResults.length > 0 ? (
-                        filteredResults.map(reg => (
-                            <article key={reg.id} className={styles.resultCard}>
-                                <div className={styles.cardHeader}>
-                                    <span className={styles.badge}>{reg.category}</span>
-                                    <span className={styles.lastUpdated}>更新：{reg.lastUpdated}</span>
-                                </div>
-                                <h2 className={styles.cardTitle}>
-                                    <Link href={`/regulation/${reg.id}`} className={styles.cardLink}>
-                                        {reg.title} <span className={styles.articleNum}>{reg.article}</span>
-                                    </Link>
-                                </h2>
-                                <p className={styles.cardContent}>{reg.content}</p>
-                            </article>
-                        ))
-                    ) : (
-                        <div className={styles.noResults}>
-                            <p>找不到符合的法規條文。</p>
-                        </div>
-                    )}
-                </div>
-
-            </main >
-        </div >
+                    <p className={styles.cardContent}>
+                        {reg.content.length > 150 ? `${reg.content.substring(0, 150)}...` : reg.content}
+                    </p>
+                    <div className={styles.cardFooter}>
+                        <span className={styles.lastUpdated}>更新日期: {reg.lastUpdated}</span>
+                        <CompareButton regulation={reg} />
+                    </div>
+                </article>
+            ))}
+        </div>
     );
 }
 
-export default function SearchPage() {
+export default async function SearchPage(props: {
+    searchParams: Promise<{ q?: string }>;
+}) {
+    const searchParams = await props.searchParams;
+    const query = searchParams.q || '';
+    const results = findRegulations(query);
+
     return (
-        <Suspense fallback={<div className="container" style={{ padding: '2rem' }}>載入搜尋結果...</div>}>
-            <SearchResults />
-        </Suspense>
+        <main className={`container ${styles.pageContainer}`}>
+            <div className={styles.pageHeader}>
+                <h1>法規檢索平台</h1>
+            </div>
+
+            <div className={styles.contentWrapper}>
+                <aside className={styles.sidebar}>
+                    <h2 className={styles.filterTitle}>篩選條件</h2>
+                    <ul className={styles.filterList}>
+                        <li className={styles.filterItem}>
+                            <label><input type="radio" name="filter" defaultChecked /> <span>全部</span></label>
+                        </li>
+                        <li className={styles.filterItem}>
+                            <label><input type="radio" name="filter" /> <span>基本法規</span></label>
+                        </li>
+                        <li className={styles.filterItem}>
+                            <label><input type="radio" name="filter" /> <span>技術規則</span></label>
+                        </li>
+                        <li className={styles.filterItem}>
+                            <label><input type="radio" name="filter" /> <span>消防法規</span></label>
+                        </li>
+                        <li className={styles.filterItem}>
+                            <label><input type="radio" name="filter" /> <span>都市計畫</span></label>
+                        </li>
+                    </ul>
+                </aside>
+
+                <div className={styles.mainContent}>
+                    <Suspense fallback={<div style={{ padding: '2rem' }}>載入中...</div>}>
+                        <SearchResults query={query} regulations={results} />
+                    </Suspense>
+                </div>
+            </div>
+        </main>
     );
 }
